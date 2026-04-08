@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學生詳細資料 - 系統檢視</title>
+    <style>
+        /* 全域設定：加入輕微的背景漸層 */
+        body {
+            font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+            color: #444;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* 錯誤訊息：更柔和的警示紅 */
+        .error-msg {
+            color: #d63031;
+            background: #fff5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 1px solid #fab1a0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+        }
+
+        /* 資料卡片：加入懸浮動畫 (Hover Effect) */
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+            border-left: 6px solid #3498db;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        /* 標題區：深藍色調搭配微陰影 */
+        .card-header {
+            background-color: #f8fbfe;
+            padding: 20px 30px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: #2c3e50;
+            letter-spacing: 1px;
+        }
+
+        /* 徽章標籤 (學號用) */
+        .id-badge {
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .card-body {
+            padding: 10px 30px 30px 30px;
+        }
+
+        /* 資料列：優化對齊與字體 */
+        .info-row {
+            display: flex;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f4f8;
+            align-items: center;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            width: 110px;
+            color: #94a3b8; /* 較輕的灰色 */
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #334155;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* 按鈕：改為填充藍色提升引導感 */
+        .actions {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            background-color: #3498db;
+            color: white;
+            padding: 12px 35px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-back:hover {
+            background-color: #2980b9;
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* 無資料提示 */
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    {% if errormessage %}
+        <div class="error-msg">
+            <strong>系統提示：</strong> {{ errormessage }}
+        </div>
+    {% endif %}
+
+    <div class="container">
+        {% for data in resultList %}
+        <div class="info-card">
+            <div class="card-header">
+                <h2>學生個人檔案</h2>
+                <span class="id-badge">ID: {{ data.cid }}</span>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <div class="info-label">姓名</div>
+                    <div class="info-value">{{ data.cname }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">性別</div>
+                    <div class="info-value">
+                        {% if data.csex == 'M' %}男{% else %}女{% endif %}
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">生日日期</div>
+                    <div class="info-value">{{ data.cbirthday|date:'Y 年 m 月 d 日' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">電子信箱</div>
+                    <div class="info-value">{{ data.cemail }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">聯絡電話</div>
+                    <div class="info-value">{{ data.cphone|default:"尚無資料" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">通訊地址</div>
+                    <div class="info-value">{{ data.caddr|default:"尚無資料" }}</div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            {% if not errormessage %}
+                <div class="empty-state">
+                    <p>目前查無相關學生詳細資料</p>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="actions">
+            <a href="{% url 'index' %}" class="btn-back">返回資料管理首頁</a>
+        </div>
+    </div>
+
+</body>
+</html>

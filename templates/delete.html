@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}
+<title>學生資料管理系統 - 刪除確認</title>
+<style>
+    /* 全域設定 */
+    body {
+        font-family: "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+    }
+
+    h1 {
+        color: #c0392b; /* 刪除頁面使用紅色標題提示危險性 */
+        text-align: center;
+        margin-top: 30px;
+        font-weight: 600;
+    }
+
+    .nav-link {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .nav-link a {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s;
+    }
+
+    .nav-link a:hover {
+        color: #1a4a7c;
+        text-decoration: underline;
+    }
+
+    /* 刪除卡片容器 */
+    .delete-container {
+        max-width: 500px;
+        margin: 0 auto 50px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border-top: 5px solid #e74c3c; /* 紅色頂條提醒 */
+    }
+
+    .warning-text {
+        background-color: #fdf2f2;
+        color: #c0392b;
+        padding: 15px;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        border-left: 4px solid #e74c3c;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table, th, td {
+        border: none;
+    }
+
+    th {
+        text-align: left;
+        padding: 12px 10px;
+        color: #777;
+        font-weight: 500;
+        width: 30%;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    td {
+        padding: 12px 10px;
+        color: #333;
+        font-weight: 500;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* 按鈕樣式 */
+    .button-group {
+        text-align: center;
+        padding-top: 30px !important;
+    }
+
+    .btn-delete {
+        background-color: #e74c3c;
+        color: white;
+        border: none;
+        padding: 12px 50px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.3s, transform 0.2s;
+        box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+    }
+
+    .btn-delete:hover {
+        background-color: #c0392b;
+        transform: translateY(-1px);
+    }
+
+    .btn-delete:active {
+        transform: translateY(0);
+    }
+
+    .btn-cancel {
+        display: inline-block;
+        margin-top: 15px;
+        color: #95a5a6;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .btn-cancel:hover {
+        color: #7f8c8d;
+    }
+</style>
+
+<script>
+    function doublecheck() {
+        return confirm("⚠ 警告：您確定要刪除這筆資料嗎？\n刪除後資料將永遠消失，無法恢復！");
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div>
+    <h1 class="title">刪除學生資料</h1>
+    <div class="nav-link">
+        <a href="{% url 'index' %}">← 返回首頁列表</a>
+    </div>
+</div>
+
+<div class="delete-container">
+    <div class="warning-text">
+        <strong>注意：</strong> 您目前正在執行刪除操作。請再次確認下方資料是否正確。
+    </div>
+
+    <form action="{% url 'delete' obj_data.cid %}" method="post">
+        {% csrf_token %}
+        <table>
+            <tr>
+                <th>學號</th>
+                <td>{{ obj_data.cid }}</td>
+            </tr>
+            <tr>
+                <th>姓名</th>
+                <td><strong>{{ obj_data.cname }}</strong></td>
+            </tr>
+            <tr>
+                <th>性別</th>
+                <td>
+                    {% if obj_data.csex == 'M' %}男{% else %}女{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>生日</th>
+                <td>{{ obj_data.cbirthday|date:'Y-m-d' }}</td>
+            </tr>
+            <tr>
+                <th>信箱</th>
+                <td>{{ obj_data.cemail }}</td>
+            </tr>
+            <tr>
+                <th>電話</th>
+                <td>{{ obj_data.cphone|default:"--" }}</td>
+            </tr>
+            <tr>
+                <th>地址</th>
+                <td>{{ obj_data.caddr|default:"--" }}</td>
+            </tr>
+            <tr>
+                <td colspan="2" class="button-group">
+                    <input type="submit" class="btn-delete" onclick="return doublecheck()" value="確認刪除">
+                    <br>
+                    <a href="{% url 'index' %}" class="btn-cancel">取消並回首頁</a>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+{% endblock content %}

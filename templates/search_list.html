@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學生詳細資料</title>
+    <style>
+        /* 全域設定 */
+        body {
+            font-family: "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #e74c3c; /* 錯誤訊息用紅色 */
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        /* 資料卡片樣式 */
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+        }
+
+        .card-header {
+            background-color: #f1f7fd;
+            padding: 15px 25px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #1a4a7c;
+        }
+
+        .card-body {
+            padding: 20px 25px;
+        }
+
+        /* 資料列設計 */
+        .info-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            width: 100px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        /* 按鈕設計 */
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: #3498db;
+            border: 1px solid #3498db;
+            padding: 10px 25px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background-color: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    {% if errormessage %}
+        <h1>{{ errormessage }}</h1>
+    {% endif %}
+
+    <div class="container">
+        {% for data in resultList %}
+        <div class="info-card">
+            <div class="card-header">
+                <h2>顯示學生詳細資料</h2>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <div class="info-label">學號</div>
+                    <div class="info-value">{{ data.cid }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">姓名</div>
+                    <div class="info-value">{{ data.cname }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">性別</div>
+                    <div class="info-value">
+                        {% if data.csex == 'M' %}男{% else %}女{% endif %}
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">生日</div>
+                    <div class="info-value">{{ data.cbirthday|date:'Y-m-d' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">信箱</div>
+                    <div class="info-value">{{ data.cemail }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">電話</div>
+                    <div class="info-value">{{ data.cphone|default:"--" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">地址</div>
+                    <div class="info-value">{{ data.caddr|default:"--" }}</div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            {% if not errormessage %}
+                <p style="text-align: center; color: #999;">查無相關資料</p>
+            {% endif %}
+        {% endfor %}
+
+        <div class="actions">
+            <a href="{% url 'index' %}" class="btn-back">返回系統首頁</a>
+        </div>
+    </div>
+
+</body>
+</html>
